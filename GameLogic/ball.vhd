@@ -1,5 +1,6 @@
 ------------------------------------------------------
--- USAGE:   to input a new velocity command set the values and strobe vel_valid_i
+-- USAGE:   
+--          to input a new velocity command set the values and strobe vel_valid_i
 --          rst - sets the ball back to starting position and velocity
 --          enable - allows the ball to update or not
 --          update - the game tick strobe, assuming here that it is just one clk tick
@@ -44,8 +45,8 @@ begin
     begin
         if rising_edge(clk_i) then
             if rst_i = '1' then
-                posx   <= to_signed(320, 11);
-                posy   <= to_signed(240, 11);
+                posx   <= to_signed(314, 11); --640/2 -5 -1 because middle of screen then sub half width and then adjust with -1 for 0-indexing
+                posy   <= to_signed(234, 11);
 
                 velx   <= to_signed(0, 5);
                 vely   <= to_signed(-8, 5);

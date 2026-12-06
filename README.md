@@ -6,9 +6,23 @@ Nolan put your notes here.
 
 # Game Logic Design
 
-## General Design considerations
+## General Design considerations and assumptions
 
-1. All coordinates will be for the top left corner of the object, as centers are not well defined for objects that are even pixels wide or long
+1. All coordinates will be for the top left corner of the object, as centers are not well defined for objects that are even pixels wide or long.
+   1. This includes the screen itself, pixel (0,0) shall be the top left corner of the screen.
+2. game tick pulses will be 1 clk cycle high on the 50MHz clock and output at a rate matching the screen refresh (60Hz).
+3. For module notes please use a header in the .vhd file to detail usage and assumptions. Example from ball.vhd below
+```
+------------------------------------------------------
+-- USAGE:   
+--          to input a new velocity command set the values and strobe vel_valid_i
+--          rst - sets the ball back to starting position and velocity
+--          enable - allows the ball to update or not
+--          update - the game tick strobe, assuming here that it is just one clk tick
+-- ASSUMPTION: 
+--          update input is the game tick which is only high for one clock tick, goes high for one clk at 60Hz
+------------------------------------------------------
+```
 
 ## 1. Project Requirements
 
