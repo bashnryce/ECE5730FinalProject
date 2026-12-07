@@ -2,7 +2,20 @@
 
 # Rendering Design
 
-Nolan put your notes here.
+## VGA Output
+
+The `vga_renderer` module generates a 640 × 480 VGA image using a 25 MHz pixel clock from the 50 MHz board clock. It counts through 800 pixels per line and 525 lines per frame; horizontal and vertical sync are active low. The visible image starts at horizontal count 144 and vertical count 35.
+
+At this stage, the renderer draws the brick field and a black background. The ball and paddle are not rendered yet.
+
+## Brick Field
+
+The `brick_types_pkg.vhd` package defines the brick grid and shared state type. The grid has 30 rows and 80 columns of 8 × 8 px half-bricks, covering the upper 240 px of the display. Each state bit is 1 when its half brick is active and 0 when it has been cleared. Two adjacent half-bricks form a 16 × 8 px brick.
+
+The `brick_state.vhd` module stores the current grid. An active-high `rst` restores the initial layout, which currently has all half-bricks active. A `clear_valid` request clears the half-brick at `clear_row` and `clear_half_col`.
+
+The renderer receives the current grid as `brick_state`. It maps each visible pixel to its 8 × 8 px half brick, draws active brick pixels red, and leaves cleared bricks and the background black. One-pixel white-colored mortar lines separate the bricks, and their vertical alignment shifts by 8 px on alternating rows to create the staggered pattern.
+
 
 # Game Logic Design
 
