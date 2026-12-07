@@ -1,6 +1,11 @@
 ------------------------------------------------------
 -- USAGE:   
+--          Make sure you instantiate a PLL and the ADC as seen in the PaddleTest folder. Exactly the same as my ADCLab. 
+--          Put the 10MHz clock into adc_clk_i.
+--          rst puts the paddle in the start position again
+--          enable allows the paddle position to be updated
 -- ASSUMPTION: 
+--          This module outputs the posx as fast as the clk. Make sure the downstream consumers rate limit it so the image doesn't stutter.
 -- NOTES:
 --          Valid paddle positions are X: [0 - 599], Y = 464 =  480 - 5 - 10 - 1
 ------------------------------------------------------
@@ -80,18 +85,18 @@ begin
 
             if rst_i = '1' then
                 --rst pos
-                posx <= to_signed(299, 11); 640/2 - 20 -1
+                posx <= to_signed(299, 11); --640/2 - 20 -1
                 posy <= to_signed(464, 11); --constant
             else 
                 if enable_i = '1' then
                     -- convert ADC value to valid pixel posx
                     -- ADC value is 12 bits so [4095 - 0]  we need [599 - 0] 
                     -- so lets down shift ADC by 2 bits so [1023 - 0] then just take the lower bits. This avoids a hardware divider and will only have a small dead zone
-                    shifted_ADC <= unsigned(response_holding(11 downto 2)) -- left shift by 2 aka divide by 4
+                    shifted_ADC <= unsigned(response_holding(11 downto 2)); -- left shift by 2 aka divide by 4
                     if shifted_ADC > 599 then
-                        posx_o <= to_signed(599, 11);
+                        posx <= to_signed(599, 11);
                     else
-                        posx_o <= signed(shifted_ADC);
+                        posx <= signed('0' & shifted_ADC);
                     end if;
                 end if;
         
@@ -103,12 +108,15 @@ begin
         end if;
     end process clk_proc; 
 
+    posx_o <= posx;
+    posy_o <= posy;
+
 
 
     u0 : My_ADC
         port map (
             clock_clk              => clk_i,                                        -- clock.clk
-            reset_sink_reset_n     => rst_i,                                        -- reset_sink.reset_n
+            reset_sink_reset_n     => not rst_i,                                        -- reset_sink.reset_n
             adc_pll_clock_clk      => CONNECTED_TO_adc_pll_clock_clk,               -- adc_pll_clock.clk
             adc_pll_locked_export  => CONNECTED_TO_adc_pll_locked_export,           -- adc_pll_locked.export
 			command_valid          => CONNECTED_TO_command_valid,                   -- command.valid
