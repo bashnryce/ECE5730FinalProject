@@ -48,6 +48,7 @@ architecture behavioral of collisions is
     signal next_ball_posy          : signed(10 downto 0);
     signal hor_line                : signed(10 downto 0); --probably can be less but fine for now
     signal vert_line               : signed(10 downto 0); --probably can be less but fine for now
+
 begin
 
 -- process(clk)
@@ -89,60 +90,117 @@ begin
                     
                 end loop left_check;
 
+
+                right_check: for pixel in ball_posy_i to ball_posy_i + 10 loop
+
+                    hor_line  <= pixel mod 8;
+                    vert_line <= (next_ball_posx + 10) mod 8;
+
+                    if brick_state_i(hor_line)(vert_line) = '1' then --collision on left side
+                        --invert x vel
+                        ball_velx_o <= -ball_velx_i;
+                        
+                        --clear the brick NEED TO DECIDE IF WE DO THE OTHER HALF BRICK HERE FOR IN BRICKSTATE.VHD MY VOTE IS OVER THERE
+                        brick_clear_row <= to_integer(hor_line);
+                        brick_clear_half_col <= to_integer(vert_line);
+                        brick_clear_valid <= '1';
+
+                        --output sound signal
+                        ball_hit_brick_o <= '1';
+
+                        exit; --break the loop for now FUTURE FIX THIS LOOP COULD TOUCH MULTIPLE BRICKS AND NEED TO BREAK THEM
+                    end if;
+                    
+                end loop right_check;
+
+                top_check: for pixel in next_ball_posx to next_ball_posx + 10 loop
+
+                    hor_line  <= next_y mod 8;
+                    vert_line <= pixel mod 8;
+
+                    if brick_state_i(hor_line)(vert_line) = '1' then --collision on left side
+                        --invert x vel
+                        ball_vely_o <= -ball_vely_i;
+                        
+                        --clear the brick NEED TO DECIDE IF WE DO THE OTHER HALF BRICK HERE FOR IN BRICKSTATE.VHD MY VOTE IS OVER THERE
+                        brick_clear_row <= to_integer(hor_line);
+                        brick_clear_half_col <= to_integer(vert_line);
+                        brick_clear_valid <= '1';
+
+                        --output sound signal
+                        ball_hit_brick_o <= '1';
+
+                        exit; --break the loop for now FUTURE FIX THIS LOOP COULD TOUCH MULTIPLE BRICKS AND NEED TO BREAK THEM
+                    end if;
+                    
+                end loop top_check;
+
+                bottom_check: for pixel in next_ball_posx to next_ball_posx + 10 loop
+
+                    hor_line  <= (next_y + 10) mod 8;
+                    vert_line <= pixel mod 8;
+
+                    if brick_state_i(hor_line)(vert_line) = '1' then --collision on left side
+                        --invert x vel
+                        ball_vely_o <= -ball_vely_i;
+                        
+                        --clear the brick NEED TO DECIDE IF WE DO THE OTHER HALF BRICK HERE FOR IN BRICKSTATE.VHD MY VOTE IS OVER THERE
+                        brick_clear_row <= to_integer(hor_line);
+                        brick_clear_half_col <= to_integer(vert_line);
+                        brick_clear_valid <= '1';
+
+                        --output sound signal
+                        ball_hit_brick_o <= '1';
+
+                        exit; --break the loop for now FUTURE FIX THIS LOOP COULD TOUCH MULTIPLE BRICKS AND NEED TO BREAK THEM
+                    end if;
+                    
+                end loop bottom_check;
+
+
+                --Now check paddle collisions
+                if (next_ball_posx+10) >= paddle_posx_i and next_ball_posx <= (paddle_posx_i + 40) then --we are within the paddles left and right bounds
+                    if (next_ball_posy+10) >= 464 then -- if bottom of the ball is below the top of the paddle
+                        
+                        -- collision is happening
+                        -- output sound command
+                        ball_hit_paddle_o <= '1';
+                        
+                        -- paddle zone hit determines new velocity
+                        if (next_ball_posx - paddle_posx_i) < 5 then
+                            ball_velx_o <= to_signed(-7,5); 
+                            ball_vely_o <= to_signed(-4,5); 
+                        elsif (next_ball_posx - paddle_posx_i) < 15 then
+                            ball_velx_o <= to_signed(-4,5); 
+                            ball_vely_o <= to_signed(-7,5); 
+                        elsif (next_ball_posx - paddle_posx_i) < 25 then
+                            ball_velx_o <= to_signed(0,5); 
+                            ball_vely_o <= to_signed(-8,5); 
+                        elsif (next_ball_posx - paddle_posx_i) < 35 then
+                            ball_velx_o <= to_signed(4,5); 
+                            ball_vely_o <= to_signed(-7,5); 
+                        elsif (next_ball_posx - paddle_posx_i) <= 40 then
+                            ball_velx_o <= to_signed(7,5); 
+                            ball_vely_o <= to_signed(-4,5); 
+                        else 
+                            ball_velx_o <= to_signed(0,5); 
+                            ball_vely_o <= to_signed(-8,5); 
+                        end if;
+                            
+                    end if;
+                end if;
+
+
+                -- wall collision
+
+                -- roof collision
+
+                -- floor collision
             end if;
         end if;
     end process mainProc;
 
---   if risingedge(clk) then
---     next_x = ball posx + velx
-   
-    
---     -- check left and right for x collisions
---     for pixel in posy to posy + 10 -- check the left line of the ball starting at top left and going down the side for the current y level with x time step
-     
---       --if pixel is ontop of a brick pixel remove the brick and reflect x and break
---       horline = pixel mod 8 -- gives you the horizontal row you should be in
---       vertline = nextx mod 8 
---       if brick_state(horline,vertline) = '1' then
---         velx <= -velx
---         brick_state(horline,vertline) <= '0';
---         brick_sound_out <= '1'
---         break loop;
---       end if;
---     end loop;
 
---     -- do this for the  right line of the ball, just do the same but with next_x+10 
-
---     -- now enact the y time step and check the top and bottom (this is additive on the x time step)
---      next_y = ball posy + vely
---     -- top line check
---     for x_pixel in next_x to next_x +10 
---       horline = next_y mod 8
---       vertline = pixel mod 8
---       if brick_state(horline,vertline) = '1' then
---       vely <= -vely
---       brick_state(horline, vertline) <= '0'
---       brick_sound_out <= '1'
---       break
---     end loop;
-
---     -- do the same for the bottom line 
-
---     --Now check paddle collisions 
---     if next_x >= paddle posx and next_x <= paddleposx + 40 then -- check left bound and right bound 
---       if next_y <= top of paddle (~460) then
---         -- collision occurs now check where
---         ball_hit_paddle_sound <= '1';
---         x_diff = next_x - paddlex;
---         case x_diff
---           when x_diff < 5 
---             velocity = -7,4
---           when x_diff < 15
---             velocity = -4,7
---           ...
---         end case
---       end if;
---     end if;
 
 --     --Now check wall and roof collisions 
 --     --left wall and right wall

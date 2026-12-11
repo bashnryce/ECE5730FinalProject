@@ -49,9 +49,9 @@ begin
                 posy   <= to_signed(234, 11);
 
                 velx   <= to_signed(0, 5);
-                vely   <= to_signed(-8, 5);
+                vely   <= to_signed(8, 5);
                 velx_o <= to_signed(0, 5);
-                vely_o <= to_signed(-8, 5);
+                vely_o <= to_signed(8, 5);
             else 
                 
                 if vel_valid_i = '1' then
