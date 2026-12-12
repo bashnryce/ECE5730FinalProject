@@ -6,8 +6,6 @@
 
 The `vga_renderer` module generates a 640 × 480 VGA image using a 25 MHz pixel clock from the 50 MHz board clock. It counts through 800 pixels per line and 525 lines per frame; horizontal and vertical sync are active low. The visible image starts at horizontal count 144 and vertical count 35.
 
-At this stage, the renderer draws the brick field and a black background. The ball and paddle are not rendered yet.
-
 ## Brick Field
 
 The `brick_types_pkg.vhd` package defines the brick grid and shared state type. The grid has 30 rows and 80 columns of 8 × 8 px half-bricks, covering the upper 240 px of the display. Each state bit is 1 when its half brick is active and 0 when it has been cleared. Two adjacent half-bricks form a 16 × 8 px brick.
@@ -110,10 +108,12 @@ Handles all collision detection and response. Takes the current game state and c
 Generates the appropriate sound using a PWM output connected to a buzzer.
 
 **Inputs**
-- `ball_died`
-- `ball_hit_wall`
-- `ball_hit_paddle`
-- `ball_hit_brick`
+- `clk` – System clock (50 MHz)
+- `rst` – Active-high reset
+- `ball_died` – Rising edge starts the ball-lost sound.
+- `ball_hit_wall` – Indicates collision with a wall or ceiling.
+- `ball_hit_paddle` – Indicates collision with the paddle.
+- `ball_hit_brick` – Indicates collision with a brick.
 
 **Outputs**
 - `buzzer_pwm` – PWM signal to the buzzer.

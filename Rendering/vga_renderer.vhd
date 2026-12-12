@@ -6,8 +6,15 @@ entity vga_renderer is
     port (
         MAX10_CLK1_50 : in  std_logic;
         KEY           : in  std_logic_vector(1 downto 0);
-        -- Current active/inactive state for each half-brick.
+
+        --Current active/inactive state for each half-brick
         brick_state   : in  brick_state_t;
+
+        --Object positions are top-left coordinates in the visible 640x480 area
+        ball_x        : in  natural range 0 to 639;
+        ball_y        : in  natural range 0 to 479;
+        paddle_x      : in  natural range 0 to 639;
+        paddle_y      : in  natural range 0 to 479;
 
         VGA_B         : out std_logic_vector(3 downto 0);
         VGA_G         : out std_logic_vector(3 downto 0);
@@ -50,6 +57,9 @@ architecture rtl of vga_renderer is
     constant H_VISIBLE_END   : natural := 784;
     constant V_VISIBLE_START : natural := 35;
     constant V_VISIBLE_END   : natural := 515;
+    constant BALL_SIZE       : natural := 10;
+    constant PADDLE_WIDTH    : natural := 40;
+    constant PADDLE_HEIGHT   : natural := 5;
 
     --Pixel clock, reset synchronizer, and VGA scan position
     signal pll_clocks : std_logic_vector(5 downto 0);
@@ -121,8 +131,8 @@ begin
     VGA_HS <= '0' when h_count < 96 else '1';
     VGA_VS <= '0' when v_count < 2 else '1';
 
-    --Draw the brick field in the upper 240 pixels, all other pixels stay black
-    process (h_count, v_count, brick_state)
+    --Draw bricks, ball, and paddle
+    process (h_count, v_count, brick_state, ball_x, ball_y, paddle_x, paddle_y)
         variable x_pos : natural range 0 to 639;
         variable y_pos : natural range 0 to 479;
         variable half_brick_col : natural range 0 to BRICK_HALF_COLUMNS - 1;
@@ -131,8 +141,12 @@ begin
         variable local_y : natural range 0 to HALF_BRICK_SIZE - 1;
         variable vertical_mortar : boolean;
         variable red_value : std_logic_vector(3 downto 0);
+        variable green_value : std_logic_vector(3 downto 0);
+        variable blue_value : std_logic_vector(3 downto 0);
     begin
         red_value := "0000";
+        green_value := "0000";
+        blue_value := "0000";
 
         if h_count >= H_VISIBLE_START and h_count < H_VISIBLE_END and
            v_count >= V_VISIBLE_START and v_count < V_VISIBLE_END then
@@ -158,10 +172,26 @@ begin
                     red_value := "1111";
                 end if;
             end if;
+
+            --Draw the 40x5 paddle over the brick layer
+            if x_pos >= paddle_x and x_pos < paddle_x + PADDLE_WIDTH and
+               y_pos >= paddle_y and y_pos < paddle_y + PADDLE_HEIGHT then
+                red_value := "0000";
+                green_value := "0000";
+                blue_value := "1111";
+            end if;
+
+            --Draw the 10x10 ball last so it appears above other objects
+            if x_pos >= ball_x and x_pos < ball_x + BALL_SIZE and
+               y_pos >= ball_y and y_pos < ball_y + BALL_SIZE then
+                red_value := "1111";
+                green_value := "1111";
+                blue_value := "1111";
+            end if;
         end if;
 
         VGA_R <= red_value;
-        VGA_G <= "0000";
-        VGA_B <= "0000";
+        VGA_G <= green_value;
+        VGA_B <= blue_value;
     end process;
 end architecture rtl;
