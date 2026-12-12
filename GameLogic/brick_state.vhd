@@ -6,6 +6,8 @@ entity brick_state is
     port (
         clk             : in  std_logic;
         rst             : in  std_logic;
+        brick_state_in  : in  brick_state_t;
+        valid_state_in  : in  std_logic;
         --Pulse clear_valid to remove the addressed half-brick
         clear_valid     : in  std_logic;
         clear_row       : in  natural range 0 to BRICK_ROWS - 1;
@@ -27,6 +29,8 @@ begin
                 current_bricks <= INITIAL_BRICK_STATE;
             elsif clear_valid = '1' then
                 current_bricks(clear_row)(clear_half_col) <= '0';
+            elsif valid_state_in = '1' then
+                current_bricks <= brick_state_in;
             end if;
         end if;
     end process;
