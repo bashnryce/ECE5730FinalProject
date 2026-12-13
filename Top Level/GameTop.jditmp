@@ -1,0 +1,16 @@
+<sld_project_info>
+  <project>
+    <hash md5_digest_80b="1868a93b209ab174f2f1"/>
+  </project>
+  <file_info>
+    <file device="10M50DAF484C7G" path="GameTop.sof" usercode="0xFFFFFFFF"/>
+  </file_info>
+  <sld_infos>
+    <sld_info hpath="paddle:Paddle1|MY_ADC:u0" name="u0">
+      <assignment_values>
+        <assignment_value text="QSYS_NAME MY_ADC HAS_SOPCINFO 1 GENERATION_ID 1797119861"/>
+      </assignment_values>
+      <parameters/>
+    </sld_info>
+  </sld_infos>
+</sld_project_info>

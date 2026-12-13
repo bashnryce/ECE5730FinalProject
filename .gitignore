@@ -1,1 +1,50 @@
 GameLogic/PaddleTest/**
+
+# Quartus compilation databases & lock files
+**/db/
+**/incremental_db/
+**/*.flock
+
+# Default output folders
+**/output_files/
+**/simulation/
+**/greybox_tmp/
+**/hc_output/
+**/timing/
+**/reconfig_mif/
+
+# Generated programming & netlist files
+**/*.sof
+**/*.pof
+**/*.jic
+**/*.rbf
+**/*.rpd
+**/*.jam
+**/*.jbc
+**/*.ekp
+**/*.ttf
+**/*.hexout
+**/*.srec
+**/*.vo
+**/*.vho
+**/*.sdo
+
+# Reports, logs, and summaries
+**/*.rpt
+**/*.summary
+**/*.done
+**/*.pin
+**/*.chg
+**/*.htm
+**/*.html
+**/*.eqn
+**/*.sld
+**/*.jdi
+
+# Quartus GUI state & temporary files
+**/*.qws
+**/*.bak
+**/*.orig
+**/*.log
+**/*.tmp
+**/*.dpf
