@@ -154,8 +154,9 @@ architecture behavioral of GameTop is
             paddle_posx_i           : in  signed(10 downto 0);
             paddle_posy_i           : in  signed(10 downto 0);
             brick_state_i           : in  brick_state_t;            -- Current brick state array. 
-            brick_state_o           : out brick_state_t;            -- Updated brick state array.
-            brick_valid             : out std_logic;
+            brick_clear_valid       : out std_logic;
+            brick_clear_row         : out natural range 0 to BRICK_ROWS - 1;
+            brick_clear_half_col    : out natural range 0 to BRICK_HALF_COLUMNS - 1;
             ball_velx_o             : out signed(4 downto 0);       -- Updated ball velocity after rebounds.
             ball_vely_o             : out signed(4 downto 0); 
             ball_vel_valid_o        : out std_logic;
@@ -167,10 +168,12 @@ architecture behavioral of GameTop is
 
     end component collisions;
 
+    signal brick_clear_valid        : std_logic := '0';
+    signal brick_clear_row          : natural;
+    signal brick_clear_half_col     : natural;
+
     signal update_count_collision : natural := 0;
     signal update_tick_collision  : std_logic := '0';
-
-
 
 begin
 
@@ -192,7 +195,7 @@ begin
                 --collision tick update
                 update_tick_collision <= '0';
                 update_count_collision <= update_count_collision + 1;
-                if update_count_collision = 433_333 then --collsions update faster than the balls position so we get accurate velocity and avoid tunneling
+                if update_count_collision = 233_333 then --collsions update faster than the balls position so we get accurate velocity and avoid tunneling
                     update_count_collision <= 0;
                     update_tick_collision <= '1';
                 end if;
@@ -203,25 +206,26 @@ begin
     
     CollisionHandler : collisions
         port map (
-            clk_i               => MAX10_CLK1_50,
-            rst_i               => not KEY(0),
-            update_i            => update_tick_collision,
-            ball_posx_i         => ball_posx_o,
-            ball_posy_i         => ball_posy_o,
-            ball_velx_i         => ball_velx_o,
-            ball_vely_i         => ball_vely_o,
-            paddle_posx_i       => paddle_posx,
-            paddle_posy_i       => paddle_posy,
-            brick_state_i       => brickROM_out,
-            brick_state_o       => brickROM_in,
-            brick_valid         => brickROM_valid_in,
-            ball_velx_o         => ball_velx_i,
-            ball_vely_o         => ball_vely_i,
-            ball_vel_valid_o    => ball_vel_valid_i,
-            ball_died_o         => open,
-            ball_hit_wall_o     => open,
-            ball_hit_paddle_o   => open,
-            ball_hit_brick_o    => open
+            clk_i                   => MAX10_CLK1_50,
+            rst_i                   => not KEY(0),
+            update_i                => update_tick_collision,
+            ball_posx_i             => ball_posx_o,
+            ball_posy_i             => ball_posy_o,
+            ball_velx_i             => ball_velx_o,
+            ball_vely_i             => ball_vely_o,
+            paddle_posx_i           => paddle_posx,
+            paddle_posy_i           => paddle_posy,
+            brick_state_i           => brickROM_out,
+            brick_clear_valid       => brick_clear_valid,
+            brick_clear_row         => brick_clear_row,
+            brick_clear_half_col    => brick_clear_half_col,
+            ball_velx_o             => ball_velx_i,
+            ball_vely_o             => ball_vely_i,
+            ball_vel_valid_o        => ball_vel_valid_i,
+            ball_died_o             => open,
+            ball_hit_wall_o         => open,
+            ball_hit_paddle_o       => open,
+            ball_hit_brick_o        => open
         );
     
     BrickROM : brick_state
@@ -229,10 +233,10 @@ begin
             clk                 => MAX10_CLK1_50,
             rst                 => not KEY(0),
             brick_state_in      => brickROM_in,
-            valid_state_in      => brickROM_valid_in,
-            clear_valid         => '0',
-            clear_row           => 0,
-            clear_half_col      => 0,
+            valid_state_in      => '0',
+            clear_valid         => brick_clear_valid,
+            clear_row           => brick_clear_row,
+            clear_half_col      => brick_clear_half_col,
             brick_state_out     => brickROM_out
         );
     

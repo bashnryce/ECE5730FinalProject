@@ -29,6 +29,24 @@ begin
                 current_bricks <= INITIAL_BRICK_STATE;
             elsif clear_valid = '1' then
                 current_bricks(clear_row)(clear_half_col) <= '0';
+                
+                --clear attached half brick
+                 if clear_row mod 2 = 0 then --even row else odd
+                    if clear_half_col mod 2 = 0 then -- even column else odd
+                        current_bricks(clear_row)(clear_half_col+1) <= '0';
+                    else 
+                        current_bricks(clear_row)(clear_half_col-1) <= '0';
+                    end if;
+
+                else --odd row 
+
+                    if clear_half_col mod 2 = 0 and clear_half_col /= 0 then -- even column and not the first column
+                        current_bricks(clear_row)(clear_half_col-1) <= '0';
+                    elsif clear_half_col mod 2 = 1 and clear_half_col /= 79 then -- odd column and not the last one
+                        current_bricks(clear_row)(clear_half_col+1) <= '0';
+                    end if;
+                end if;
+
             elsif valid_state_in = '1' then
                 current_bricks <= brick_state_in;
             end if;

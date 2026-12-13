@@ -167,15 +167,15 @@ begin
                      (brick_row mod 2 = 1 and half_brick_col mod 2 = 1));
 
                 --Leave one-pixel mortar lines between the red bricks
-                if brick_state(brick_row)(half_brick_col) = '1' and
-                   local_y /= 0 and not vertical_mortar then
+                if brick_state(brick_row)(half_brick_col) = '1' and local_y /= 0 and not vertical_mortar then
                     red_value := "1111";
-                end if;
-                if vertical_mortar or local_y = 0 then --mortar 
+                    
+                elsif brick_state(brick_row)(half_brick_col) = '1' and (vertical_mortar or local_y = 0) then --mortar 
                     red_value := "1111";
                     green_value := "1111";
                     blue_value := "1111";
                 end if;
+                
             end if;
 
             --Draw the 40x5 paddle over the brick layer
