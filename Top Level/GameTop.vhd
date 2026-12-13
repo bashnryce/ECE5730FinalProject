@@ -122,6 +122,8 @@ architecture behavioral of GameTop is
     signal update_count : natural := 0;
     signal update_tick  : std_logic := '0';
 
+    
+
 
 
     component brick_state
@@ -175,6 +177,31 @@ architecture behavioral of GameTop is
     signal update_count_collision : natural := 0;
     signal update_tick_collision  : std_logic := '0';
 
+    --top level signals 
+    signal lives        : natural := 5;
+
+    signal ball_died            : std_logic := '0';
+    signal ball_died_debounced  : std_logic := '0';
+    signal ball_hit_wall        : std_logic := '0';
+    signal ball_hit_paddle      : std_logic := '0';
+    signal ball_hit_brick       : std_logic := '0';
+    signal rst_ball             : std_logic := '0';
+    signal enable_ball          : std_logic := '0';
+
+    component debounce
+        generic (
+            Btn_period : natural := 5000-1
+        );
+        port (
+            clk_i : in std_logic;
+            rst_i : in std_logic;
+            btn_i : in std_logic;
+            btn_o : out std_logic
+        );
+    end component debounce;
+
+    signal Key1debounced    : std_logic := '0';
+
 begin
 
     update_tick_proc : process(MAX10_CLK1_50) begin
@@ -182,6 +209,7 @@ begin
             if KEY(0) = '0' then --reset
                 update_count <= 0;
                 update_count_collision <= 0;
+                lives <= 5;
             else --active
 
                 -- ball tick update
@@ -199,10 +227,45 @@ begin
                     update_count_collision <= 0;
                     update_tick_collision <= '1';
                 end if;
+
+                --if die loss life
+                if ball_died_debounced = '1' then
+                    if lives > 0 then
+                        lives <= lives - 1;
+                    end if;
+                    rst_ball <= '1';
+                    enable_ball <= '0';
+                end if;
+
+                if Key1debounced = '1' and (lives > 0) then --drop ball button
+                    enable_ball <= '1';
+                    rst_ball <= '0';
+                end if;
             end if;
         end if;
     end process update_tick_proc;
 
+    diedebounce : debounce
+        generic map(
+            Btn_period  => 50000-1
+        )
+        port map(
+            clk_i       => MAX10_CLK1_50,
+            rst_i       => not KEY(0),
+            btn_i       => ball_died,
+            btn_o       => ball_died_debounced
+        );
+
+    balldebounce : debounce
+        generic map(
+            Btn_period  => 5000-1
+        )
+        port map(
+            clk_i       => MAX10_CLK1_50,
+            rst_i       => not KEY(0),
+            btn_i       => not KEY(1),
+            btn_o       => Key1debounced
+        );
     
     CollisionHandler : collisions
         port map (
@@ -222,10 +285,10 @@ begin
             ball_velx_o             => ball_velx_i,
             ball_vely_o             => ball_vely_i,
             ball_vel_valid_o        => ball_vel_valid_i,
-            ball_died_o             => open,
-            ball_hit_wall_o         => open,
-            ball_hit_paddle_o       => open,
-            ball_hit_brick_o        => open
+            ball_died_o             => ball_died,
+            ball_hit_wall_o         => ball_hit_wall,
+            ball_hit_paddle_o       => ball_hit_paddle,
+            ball_hit_brick_o        => ball_hit_brick
         );
     
     BrickROM : brick_state
@@ -244,8 +307,8 @@ begin
         port map (
             clk_i           => MAX10_CLK1_50,
             update_i        => update_tick,
-            enable_i        => '1',
-            rst_i           => not KEY(0),
+            enable_i        => enable_ball,
+            rst_i           => rst_ball or (not KEY(0)),
             velx_i          => ball_velx_i,
             vely_i          => ball_vely_i,
             vel_valid_i     => ball_vel_valid_i,

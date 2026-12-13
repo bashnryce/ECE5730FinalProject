@@ -46,7 +46,7 @@ begin
         if rising_edge(clk_i) then
             if rst_i = '1' then
                 posx   <= to_signed(314, 11); --640/2 -5 -1 because middle of screen then sub half width and then adjust with -1 for 0-indexing
-                posy   <= to_signed(234, 11);
+                posy   <= to_signed(245, 11);
 
                 velx   <= to_signed(0, 5);
                 vely   <= to_signed(8, 5);

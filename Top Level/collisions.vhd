@@ -204,7 +204,7 @@ begin
 
                     -- floor collision
                     -- if hitting ground and not in paddle range
-                    if next_ball_posy > 470 and not (next_ball_posx >= paddle_posx_i and next_ball_posx <= paddle_posx_i+40) then
+                    if next_ball_posy > 475 and not (next_ball_posx >= paddle_posx_i and next_ball_posx <= paddle_posx_i+40) then
                         ball_died_o <= '1'; --drives sound module and statemachine
                     end if;
 
