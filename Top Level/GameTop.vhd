@@ -48,8 +48,8 @@ entity GameTop is
         VGA_G               : out std_logic_vector(3 downto 0);
         VGA_HS              : out std_logic;
         VGA_R               : out std_logic_vector(3 downto 0);
-        VGA_VS              : out std_logic
-        --ARDUINO_IO          : ;
+        VGA_VS              : out std_logic;
+        ARDUINO_IO          : inout std_logic_vector(15 downto 0)
         --ARDUINO_RESET_N     : 
 
     );
@@ -202,7 +202,34 @@ architecture behavioral of GameTop is
 
     signal Key1debounced    : std_logic := '0';
 
+
+    component sound_effects
+        generic (
+            CLOCK_HZ          : positive := 50000000;
+            PADDLE_TONE_HZ    : positive := 1500;
+            PADDLE_TONE_MS    : positive := 70;
+            WALL_TONE_HZ      : positive := 1200;
+            WALL_TONE_MS      : positive := 50;
+            BRICK_TONE_HZ     : positive := 2000;
+            BRICK_TONE_MS     : positive := 40;
+            DEATH_TONE_1_HZ   : positive := 1000;
+            DEATH_TONE_1_MS   : positive := 100;
+            DEATH_TONE_2_HZ   : positive := 600;
+            DEATH_TONE_2_MS   : positive := 200
+        );
+        port (
+            clk             : in  std_logic;
+            rst             : in  std_logic;
+            ball_hit_paddle : in  std_logic;
+            ball_hit_wall   : in  std_logic;
+            ball_hit_brick  : in  std_logic;
+            ball_died       : in  std_logic;
+            buzzer_pwm      : out std_logic
+        );
+    end component sound_effects;
+
 begin
+    ARDUINO_IO(15 downto 1) <= (others => '0');
 
     update_tick_proc : process(MAX10_CLK1_50) begin
         if rising_edge(MAX10_CLK1_50) then 
@@ -244,6 +271,18 @@ begin
             end if;
         end if;
     end process update_tick_proc;
+
+    sound_handler : sound_effects
+        port map (
+            clk                 => MAX10_CLK1_50,
+            rst                 => not KEY(0),
+            ball_hit_paddle     => ball_hit_paddle,
+            ball_hit_wall       => ball_hit_wall,
+            ball_hit_brick      => ball_hit_brick,
+            ball_died           => ball_died,
+            buzzer_pwm          => ARDUINO_IO(0)
+
+        );
 
     diedebounce : debounce
         generic map(
